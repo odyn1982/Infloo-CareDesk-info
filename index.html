@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Strona informacyjna aplikacji dla Allegro REST API (adres w nagłówku User-Agent: NazwaAplikacji/Wersja (+adres tej strony)).
+  Przed publikacją uzupełnij miejsca oznaczone [W NAWIASACH]: nazwę aplikacji zarejestrowanej w apps.developer.allegro.pl,
+  nazwę firmy i adres e-mail do kontaktu. Usuń też ten komentarz. Strona musi być dostępna publicznie, bez logowania.
+-->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infloo CareDesk – informacje o aplikacji (Allegro REST API)</title>
+<style>
+  :root { --text: #1e2733; --muted: #5b6776; --line: #d5dbe3; --accent: #1f5fae; --bg: #ffffff; --soft: #f4f6f9; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); }
+  code { background: var(--soft); padding: 1px 4px; border-radius: 3px; font-size: 0.9em; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Infloo CareDesk</h1>
+<p class="lead">Wewnętrzny program do zarządzania reklamacjami firmy Infloo na Allegro (Infloo CareDesk) – informacje o integracji z Allegro REST API.</p>
+
+<h2>1. Opis i cel aplikacji</h2>
+<p>Infloo CareDesk to program na komputery z systemem Windows, używany wyłącznie przez pracowników firmy Infloo do obsługi
+<b>własnych kont sprzedawcy</b> tej firmy na Allegro. Aplikacja nie jest udostępniana innym sprzedającym.</p>
+
+<h2>2. Zakres funkcjonalny</h2>
+<ul>
+  <li>obsługa reklamacji i problemów zakupowych</li>
+</ul>
+<p>Aplikacja nie wystawia nowych ofert</p>
+
+<h2>3. Połączenie z Allegro (OAuth 2.0)</h2>
+<p>Aplikacja używa jednego klucza (Client ID) i autoryzacji <b>OAuth 2.0 Device Flow</b>:</p>
+<ol>
+  <li>pracownik w programie klika „Autoryzuj” przy wybranym koncie,</li>
+  <li>program wyświetla kod i otwiera stronę Allegro, na której pracownik – zalogowany na to konto – potwierdza dostęp,</li>
+  <li>program otrzymuje token dostępowy i refresh token tego konta i odświeża token, gdy wygasa.</li>
+</ol>
+<p>Każde konto ma osobne tokeny. Program sprawdza (<code>GET /me</code>), które konto zostało autoryzowane, i nie pozwala
+przypisać tego samego konta do dwóch pozycji. Dostęp można w każdej chwili odebrać w programie („Usuń token”) albo na Allegro
+w ustawieniach konta („Powiązane aplikacje”).</p>
+
+<h2>4. Wykorzystanie Allegro REST API i uprawnienia</h2>
+<table>
+  <tr><th>Uprawnienie (scope)</th><th>Funkcja w aplikacji</th><th>Zasoby API</th></tr>
+  <tr><td><code>allegro:api:sale:offers:read</code></td><td>lista ofert, prowizje i opłaty, opcje promowania, status Allegro Smart!</td><td><code>GET /sale/offers</code>, <code>GET /sale/product-offers/{id}</code>, <code>POST /pricing/offer-fee-preview</code>, <code>GET /sale/offers/promo-options</code>, <code>GET /sale/offers/{id}/smart</code></td></tr>
+  <tr><td><code>allegro:api:sale:offers:write</code></td><td>zmiana ceny oferty (po potwierdzeniu przez pracownika)</td><td><code>PATCH /sale/product-offers/{id}</code></td></tr>
+  <tr><td><code>allegro:api:orders:read</code></td><td>zestawienia sprzedaży ofert (data, liczba sztuk, cena pozycji)</td><td><code>GET /order/checkout-forms</code></td></tr>
+  <tr><td><code>allegro:api:profile:read</code></td><td>rozpoznanie autoryzowanego konta (login) – ochrona przed pomyłką kont</td><td><code>GET /me</code></td></tr>
+</table>
+<p>Aplikacja przestrzega limitów Allegro: ogranicza liczbę zapytań (wspólnie dla wszystkich kont oraz osobno dla każdego konta),
+po odpowiedzi 429 wstrzymuje wysyłanie zapytań i ponawia je z opóźnieniem. Każde zapytanie zawiera nagłówek
+<code>User-Agent</code> z nazwą i wersją aplikacji oraz adresem tej strony.</p>
+
+<h2>5. Dostęp i bezpieczeństwo danych</h2>
+<ul>
+  <li>Program działa lokalnie na komputerach firmy; nie ma serwera pośredniczącego, a dane nie są przekazywane osobom trzecim.</li>
+  <li>Client Secret i tokeny OAuth są przechowywane wyłącznie lokalnie, zaszyfrowane (Windows DPAPI – dla konta Windows użytkownika).</li>
+  <li>Program zapisuje lokalnie tylko dane potrzebne do zestawień: pozycje zamówień (bez danych osobowych kupujących), wyceny prowizji i historię zmian cen.</li>
+  <li>Dostęp do programu mają wyłącznie upoważnieni pracownicy firmy [Nazwa firmy].</li>
+  <li>Tokeny poszczególnych kont są oddzielone; usunięcie konta w programie kasuje jego tokeny.</li>
+</ul>
+
+<h2>6. Kontakt</h2>
+<p>INFLOO SP. Z O.O. – osoba odpowiedzialna za integrację: Dział Handlowy<br>
+E-mail: <a href="mailto:mariusz@infloo.com.pl">mariusz@infloo.com.pl</a></p>
+
+<footer>Ostatnia aktualizacja: [data]. Status: aplikacja produkcyjna, używana wewnętrznie.</footer>
+</main>
+</body>
+</html>
